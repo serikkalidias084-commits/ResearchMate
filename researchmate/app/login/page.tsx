@@ -1,133 +1,169 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
 import { useRouter } from 'next/navigation';
 
-export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isSignUp, setIsSignUp] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+export default function RegisterPage() {
+  const supabase = createClient();
   const router = useRouter();
   
-  const supabase = createClient();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [orgName, setOrgName] = useState('');
+  const [orgType, setOrgType] = useState('');
+  const [country, setCountry] = useState('');
+  const [region, setRegion] = useState('');
+  const [city, setCity] = useState('');
+  const [state, setState] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const handleAuth = async (e: React.FormEvent) => {
+  const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setErrorMsg('');
 
-    if (isSignUp) {
-      // Регистрация
-      const { data, error } = await supabase.auth.signUp({ email, password });
-      
-      if (error) {
-        setErrorMsg('Ошибка регистрации: ' + error.message);
-      } else {
-        // Создаем профиль в таблице profiles для страницы исследователей
-        if (data.user) {
-          const username = email.split('@')[0];
-          await supabase.from('profiles').upsert({
-            id: data.user.id,
-            username: username
-          });
-        }
+    try {
+      // 1. Регистрация в Supabase Auth
+      const { data: authData, error: authError } = await supabase.auth.signUp({
+        email,
+        password,
+      });
 
-        alert('Регистрация успешна! Теперь вы можете войти.');
-        setIsSignUp(false);
+      if (authError) {
+        setErrorMsg('Ошибка регистрации: ' + authError.message);
+        setLoading(false);
+        return;
       }
-    } else {
-      // Вход
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      
-      if (error) {
-        setErrorMsg('Ошибка входа: Неверный email или пароль');
-      } else {
-        // Страховка: обновляем профиль и при входе, чтобы он точно был в базе
-        if (data.user) {
-          const username = email.split('@')[0];
-          await supabase.from('profiles').upsert({
-            id: data.user.id,
-            username: username
-          });
+
+      const userId = authData?.user?.id;
+
+      if (userId) {
+        // 2. Сохранение данных организации в таблицу organizations
+        const { error: orgError } = await supabase.from('organizations').insert([
+          {
+            user_id: userId,
+            organization_name: orgName,
+            organization_type: orgType,
+            country: country,
+            region: region,
+            city: city,
+            state: state,
+          },
+        ]);
+
+        if (orgError) {
+          setErrorMsg('Ошибка сохранения организации: ' + orgError.message);
+          setLoading(false);
+          return;
         }
-        
-        router.push('/researchers');
       }
+
+      // 3. Успех — переходим на страницу входа
+      alert('Регистрация успешна!');
+      router.push('/login');
+
+    } catch (err: any) {
+      console.error(err);
+      setErrorMsg('Произошла непредвиденная ошибка: ' + (err?.message || ''));
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50/50 text-zinc-900 flex items-center justify-center px-4">
-      <div className="max-w-md w-full bg-white border border-zinc-200/80 p-8 rounded-2xl shadow-sm space-y-6">
+    <div className="max-w-md mx-auto px-6 py-12">
+      <div className="bg-white p-8 rounded-3xl border border-gray-200 shadow-sm">
+        <h1 className="text-xl font-bold text-gray-900 mb-6 text-center">Создать аккаунт</h1>
         
-        <div className="text-center space-y-2">
-          <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl mx-auto flex items-center justify-center font-bold text-sm shadow-sm border border-indigo-100/50">
-            RM
-          </div>
-          <h1 className="text-base font-bold text-zinc-900">
-            {isSignUp ? 'Регистрация в ResearchMate' : 'Вход в ResearchMate'}
-          </h1>
-          <p className="text-xs text-zinc-500 font-medium">
-            {isSignUp ? 'Создайте учетную запись исследователя' : 'Войдите в систему'}
-          </p>
-        </div>
-
         {errorMsg && (
-          <div className="p-3 bg-rose-50 border border-rose-200 text-rose-600 text-xs rounded-xl font-medium">
+          <div className="mb-4 p-3 bg-rose-50 border border-rose-200 text-rose-600 text-xs rounded-xl font-medium">
             {errorMsg}
           </div>
         )}
 
-        <form onSubmit={handleAuth} className="space-y-4">
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-zinc-700">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+        <form onSubmit={handleRegister} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Email</label>
+            <input 
+              type="email" 
               required
-              className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-indigo-600 transition-all shadow-sm"
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="name@example.com"
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label className="text-[11px] font-bold text-zinc-700">Пароль</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Password</label>
+            <input 
+              type="password" 
               required
-              className="w-full px-3.5 py-2.5 bg-white border border-zinc-200 rounded-xl text-xs text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-indigo-600 transition-all shadow-sm"
+              value={password} 
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="••••••••"
             />
           </div>
 
-          <button
-            type="submit"
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Organization Name</label>
+            <input 
+              type="text" 
+              value={orgName} 
+              onChange={(e) => setOrgName(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Research Lab"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-gray-700 mb-1">Organization Type</label>
+            <input 
+              type="text" 
+              value={orgType} 
+              onChange={(e) => setOrgType(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="University / Private"
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">Country</label>
+              <input 
+                type="text" 
+                value={country} 
+                onChange={(e) => setCountry(e.target.value)}
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">City</label>
+              <input 
+                type="text" 
+                value={city} 
+                onChange={(e) => setCity(e.target.value)}
+                className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <button 
+            type="submit" 
             disabled={loading}
-            className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition-all shadow-sm disabled:opacity-50"
+            className="w-full py-3 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm mt-4 disabled:opacity-50"
           >
-            {loading ? 'Загрузка...' : isSignUp ? 'Зарегистрироваться' : 'Войти'}
+            {loading ? 'Загрузка...' : 'SIGN UP'}
           </button>
         </form>
 
-        <div className="text-center pt-2">
-          <button
-            onClick={() => {
-              setIsSignUp(!isSignUp);
-              setErrorMsg('');
-            }}
-            className="text-xs text-indigo-600 font-bold hover:underline transition-all"
-          >
-            {isSignUp ? 'Уже есть аккаунт? Войти' : 'Нет аккаунта? Зарегистрироваться'}
-          </button>
-        </div>
-
+        <p className="text-center text-xs text-gray-500 mt-6">
+          Уже есть аккаунт? <Link href="/login" className="text-indigo-600 font-semibold hover:underline">Войти</Link>
+        </p>
       </div>
     </div>
   );
