@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 
@@ -55,7 +55,7 @@ function formatMessageTime(dateString: string) {
   });
 }
 
-export default function ChatsPage() {
+function ChatsContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const targetUserId = searchParams.get('with');
@@ -484,7 +484,6 @@ export default function ChatsPage() {
     setIsUploading(true);
 
     try {
-      // Если включен режим редактирования сообщения
       if (editingMessageId) {
         const { error } = await supabase
           .from('messages')
@@ -505,7 +504,6 @@ export default function ChatsPage() {
         return;
       }
 
-      // Обычная отправка нового сообщения
       let fileUrl = '';
       let fileType = '';
 
@@ -595,7 +593,6 @@ export default function ChatsPage() {
         </div>
       )}
 
-      {/* Модальное окно удаления */}
       {deleteModalMessage && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-zinc-200/80 rounded-3xl shadow-2xl max-w-sm w-full p-6 space-y-5">
@@ -637,7 +634,6 @@ export default function ChatsPage() {
         </div>
       )}
 
-      {/* Полноэкранный просмотр медиа */}
       {fullscreenMedia && (
         <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4">
           <button
@@ -754,7 +750,6 @@ export default function ChatsPage() {
                               : 'mr-auto bg-white border border-zinc-200/80 text-zinc-900 rounded-bl-none shadow-sm'
                           }`}>
                             
-                            {/* Кнопки редактирования и удаления на ховере */}
                             {isMe && (
                               <div className="absolute -top-2 -left-14 opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 bg-white border border-zinc-200 rounded-lg shadow-sm p-0.5">
                                 <button
@@ -916,5 +911,13 @@ export default function ChatsPage() {
 
       </div>
     </div>
+  );
+}
+
+export default function ChatsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-white flex items-center justify-center text-xs font-mono text-zinc-400">Загрузка чатов...</div>}>
+      <ChatsContent />
+    </Suspense>
   );
 }
