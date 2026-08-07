@@ -141,11 +141,11 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <button 
+          <button    
             type="submit" 
             disabled={loading}
             className="w-full py-3 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm mt-4 disabled:opacity-50"
-          >
+          >      
             {loading ? 'Загрузка...' : 'SIGN UP'}
           </button>
         </form>
@@ -155,5 +155,5 @@ export default function RegisterPage() {
         </p>
       </div>
     </div>
-  );
+  );  
 }
