@@ -1,6 +1,32 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 export default function HomePage() {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    // Проверяем, заходил ли пользователь на сайт ранее
+    const hasVisited = localStorage.getItem('researchmate_visited');
+    if (hasVisited) {
+      router.replace('/researchers');
+    } else {
+      setIsLoading(false);
+    }
+  }, [router]);
+
+  const handleGetStarted = () => {
+    localStorage.setItem('researchmate_visited', 'true');
+    router.push('/researchers');
+  };
+
+  if (isLoading) {
+    return null;
+  }
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col justify-between">
       {/* Навигация */}
@@ -27,23 +53,17 @@ export default function HomePage() {
         <p className="text-base text-gray-600 max-w-2xl mx-auto mb-10 leading-relaxed">
           <strong>ResearchMate</strong> — это современная цифровая экосистема, созданная для того, чтобы привлекать всё больше увлеченных исследователей, объединять единомышленников и помогать людям воплощать смелые идеи в реальные совместные проекты.
         </p>
-        <div className="flex justify-center gap-4">
-          <Link 
-            href="/register" 
-            className="px-6 py-3 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
+        <div className="flex justify-center">
+          <button 
+            onClick={handleGetStarted}
+            className="px-8 py-3 bg-indigo-600 text-white text-xs font-semibold rounded-xl hover:bg-indigo-700 transition-colors shadow-sm"
           >
             Начать работу
-          </Link>
-          <Link 
-            href="/login" 
-            className="px-6 py-3 bg-white border border-gray-200 text-gray-900 text-xs font-semibold rounded-xl hover:bg-gray-50 transition-colors shadow-sm"
-          >
-            Войти в аккаунт
-          </Link>
+          </button>
         </div>
       </main>
 
-      {/* Футер (по центру внизу) */}
+      {/* Футер */}
       <footer className="max-w-6xl mx-auto w-full px-6 py-8 border-t border-gray-200 flex flex-col items-center justify-center text-center text-xs text-gray-500 gap-1.5">
         <p>Создавая среду, где каждый исследователь может найти свою команду.</p>
         <p className="font-semibold text-gray-700">Создатель и дизайнер: Serikkali Dias</p>
