@@ -9,28 +9,34 @@ export default function RegisterPage() {
   const supabase = createClient();
   const router = useRouter();
   
+  const [firstName, setFirstName] = useState('');
+  const [lastName, setLastName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [orgName, setOrgName] = useState('');
-  const [orgType, setOrgType] = useState('');
-  const [country, setCountry] = useState('');
-  const [region, setRegion] = useState('');
-  const [city, setCity] = useState('');
-  const [state, setState] = useState('');
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreed) {
+      setErrorMsg('Пожалуйста, согласитесь с условиями использования');
+      return;
+    }
     setLoading(true);
     setErrorMsg('');
 
     try {
-      // 1. Регистрация в Supabase Auth
-      const { data: authData, error: authError } = await supabase.auth.signUp({
+      // Регистрация в Supabase Auth с сохранением имени и фамилии в метаданные
+      const { error: authError } = await supabase.auth.signUp({
         email,
         password,
+        options: {
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+          },
+        },
       });
 
       if (authError) {
@@ -39,30 +45,7 @@ export default function RegisterPage() {
         return;
       }
 
-      const userId = authData?.user?.id;
-
-      if (userId) {
-        // 2. Сохранение данных организации в таблицу organizations
-        const { error: orgError } = await supabase.from('organizations').insert([
-          {
-            user_id: userId,
-            organization_name: orgName,
-            organization_type: orgType,
-            country: country,
-            region: region,
-            city: city,
-            state: state,
-          },
-        ]);
-
-        if (orgError) {
-          setErrorMsg('Ошибка сохранения организации: ' + orgError.message);
-          setLoading(false);
-          return;
-        }
-      }
-
-      // 3. Успех — переходим на страницу входа
+      // Успех — переходим на страницу входа
       alert('Регистрация успешна!');
       router.push('/login');
 
@@ -86,6 +69,34 @@ export default function RegisterPage() {
         )}
 
         <form onSubmit={handleRegister} className="space-y-4">
+          <div>
+            <label htmlFor="firstName" className="block text-xs font-semibold text-gray-700 mb-1">First Name</label>
+            <input 
+              id="firstName"
+              name="firstName"
+              type="text" 
+              required
+              value={firstName} 
+              onChange={(e) => setFirstName(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="John"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="lastName" className="block text-xs font-semibold text-gray-700 mb-1">Last Name</label>
+            <input 
+              id="lastName"
+              name="lastName"
+              type="text" 
+              required
+              value={lastName} 
+              onChange={(e) => setLastName(e.target.value)}
+              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Doe"
+            />
+          </div>
+
           <div>
             <label htmlFor="email" className="block text-xs font-semibold text-gray-700 mb-1">Email</label>
             <input 
@@ -111,80 +122,6 @@ export default function RegisterPage() {
               onChange={(e) => setPassword(e.target.value)}
               className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="••••••••"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="orgName" className="block text-xs font-semibold text-gray-700 mb-1">Organization Name</label>
-            <input 
-              id="orgName"
-              name="orgName"
-              type="text" 
-              value={orgName} 
-              onChange={(e) => setOrgName(e.target.value)}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="Research Lab"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="orgType" className="block text-xs font-semibold text-gray-700 mb-1">Organization Type</label>
-            <input 
-              id="orgType"
-              name="orgType"
-              type="text" 
-              value={orgType} 
-              onChange={(e) => setOrgType(e.target.value)}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              placeholder="University / Private"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="country" className="block text-xs font-semibold text-gray-700 mb-1">Country</label>
-            <input 
-              id="country"
-              name="country"
-              type="text" 
-              value={country} 
-              onChange={(e) => setCountry(e.target.value)}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="region" className="block text-xs font-semibold text-gray-700 mb-1">Region</label>
-            <input 
-              id="region"
-              name="region"
-              type="text" 
-              value={region} 
-              onChange={(e) => setRegion(e.target.value)}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="city" className="block text-xs font-semibold text-gray-700 mb-1">City</label>
-            <input 
-              id="city"
-              name="city"
-              type="text" 
-              value={city} 
-              onChange={(e) => setCity(e.target.value)}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="state" className="block text-xs font-semibold text-gray-700 mb-1">State</label>
-            <input 
-              id="state"
-              name="state"
-              type="text" 
-              value={state} 
-              onChange={(e) => setState(e.target.value)}
-              className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-xs text-gray-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
