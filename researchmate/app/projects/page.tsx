@@ -138,32 +138,34 @@ export default function ProjectsPage() {
     <div className="min-h-screen bg-gradient-to-b from-zinc-50/60 to-white text-zinc-900 px-4 sm:px-6 py-6 sm:py-10">
       <div className="max-w-5xl mx-auto space-y-6 sm:space-y-8">
         
+        {/* Шапка */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 pb-5 sm:pb-6">
           <div>
             <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-zinc-900 mb-1">Проекты</h1>
             <p className="text-xs text-zinc-500 font-medium">Инженерные разработки, исследования и открытые инновации участников.</p>
           </div>
           
-          <div className="flex items-center gap-3 justify-between sm:justify-start">
-            <div className="bg-indigo-50/80 border border-indigo-100 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl flex items-center gap-2 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <div className="bg-indigo-50/85 border border-indigo-100 px-4 py-2.5 rounded-2xl flex items-center justify-center gap-2 shadow-sm">
               <span className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></span>
               <span className="text-xs font-bold text-indigo-900">{filteredProjects.length} проектов</span>
             </div>
             
             <button
               onClick={() => setShowModal(true)}
-              className="px-4 py-2 sm:px-5 sm:py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-2xl shadow-md shadow-indigo-600/20 transition-all flex items-center gap-1.5 flex-shrink-0"
+              className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-2xl shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-1.5"
             >
               <span>+</span> Добавить проект
             </button>
           </div>
         </div>
 
+        {/* Фильтры и поиск */}
         <div className="space-y-4">
-          <div className="flex items-center gap-2 border-b border-zinc-100 pb-3 overflow-x-auto">
+          <div className="flex flex-wrap items-center gap-2 border-b border-zinc-100 pb-3">
             <button
               onClick={() => setFilterTab('all')}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
                 filterTab === 'all' ? 'bg-zinc-900 text-white shadow-sm' : 'bg-zinc-100 text-zinc-500 hover:text-zinc-900'
               }`}
             >
@@ -171,7 +173,7 @@ export default function ProjectsPage() {
             </button>
             <button
               onClick={() => setFilterTab('mine')}
-              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all whitespace-nowrap ${
+              className={`px-4 py-2 rounded-2xl text-xs font-bold transition-all ${
                 filterTab === 'mine' ? 'bg-zinc-900 text-white shadow-sm' : 'bg-zinc-100 text-zinc-500 hover:text-zinc-900'
               }`}
             >
@@ -191,12 +193,13 @@ export default function ProjectsPage() {
           </div>
         </div>
 
+        {/* Модальное окно создания проекта */}
         {showModal && (
           <div className="fixed inset-0 bg-zinc-900/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-            <div className="bg-white border border-zinc-100 p-5 sm:p-8 rounded-3xl max-w-md w-full shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200">
+            <div className="bg-white border border-zinc-100 p-5 sm:p-8 rounded-3xl max-w-md w-full shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
               <div className="flex justify-between items-center">
                 <h2 className="text-base font-black text-zinc-900">Новый проект</h2>
-                <span className="text-[11px] text-zinc-400 bg-zinc-100 px-3 py-1 rounded-xl truncate max-w-[180px]">
+                <span className="text-[11px] text-zinc-400 bg-zinc-100 px-3 py-1 rounded-xl truncate max-w-[150px]">
                   Автор: <strong className="text-zinc-700">{currentUserName}</strong>
                 </span>
               </div>
@@ -250,11 +253,11 @@ export default function ProjectsPage() {
                   />
                 </div>
                 
-                <div className="flex items-center justify-end gap-3 pt-2">
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2 pt-2">
                   <button
                     type="button"
                     onClick={() => setShowModal(false)}
-                    className="px-4 py-2.5 text-xs text-zinc-500 hover:text-zinc-900 font-bold rounded-2xl transition-all"
+                    className="px-5 py-2.5 text-xs text-zinc-500 hover:text-zinc-900 font-bold rounded-2xl transition-all"
                   >
                     Отмена
                   </button>
@@ -270,8 +273,9 @@ export default function ProjectsPage() {
           </div>
         )}
 
+        {/* Список проектов */}
         {filteredProjects.length === 0 ? (
-          <div className="bg-white border border-zinc-200/70 p-10 sm:p-16 rounded-3xl text-center shadow-sm space-y-2">
+          <div className="bg-white border border-zinc-200/70 p-12 sm:p-16 rounded-3xl text-center shadow-sm space-y-2">
             <p className="text-sm font-bold text-zinc-800">
               {projects.length === 0 ? 'Пока нет опубликованных проектов. Создайте первый!' : 'Ничего не найдено по вашему запросу.'}
             </p>
@@ -285,16 +289,16 @@ export default function ProjectsPage() {
                 className="bg-white border border-zinc-200/70 p-5 sm:p-6 rounded-3xl space-y-4 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all duration-300 flex flex-col justify-between group"
               >
                 <div className="space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <h3 className="text-sm font-bold text-zinc-900 group-hover:text-indigo-600 transition-colors truncate">
                       {proj.title}
                     </h3>
                     
-                    <div className="flex items-center gap-1.5 flex-shrink-0 self-start">
+                    <div className="flex items-center gap-1.5 flex-wrap flex-shrink-0">
                       <button
                         onClick={() => setSearchQuery(proj.field)}
                         title="Нажмите, чтобы отфильтровать по этому направлению"
-                        className="text-[10px] font-semibold text-indigo-700 bg-indigo-50/80 border border-indigo-100 px-2.5 py-1 rounded-xl hover:bg-indigo-100 transition-colors truncate max-w-[120px]"
+                        className="text-[10px] font-semibold text-indigo-700 bg-indigo-50/80 border border-indigo-100 px-2.5 py-1 rounded-xl hover:bg-indigo-100 transition-colors truncate max-w-[140px]"
                       >
                         {proj.field}
                       </button>
@@ -310,8 +314,8 @@ export default function ProjectsPage() {
                   </p>
                 </div>
                 
-                <div className="pt-3 border-t border-zinc-100 mt-2 flex items-center justify-between">
-                  <div className="flex items-center gap-2 overflow-hidden mr-2">
+                <div className="pt-3 border-t border-zinc-100 mt-2 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 overflow-hidden">
                     <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 font-bold text-[10px] flex items-center justify-center flex-shrink-0">
                       {proj.author_name ? proj.author_name[0].toUpperCase() : 'U'}
                     </span>
@@ -320,11 +324,11 @@ export default function ProjectsPage() {
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+                  <div className="flex items-center gap-2 flex-shrink-0">
                     {currentUserId && proj.user_id === currentUserId && (
                       <button
                         onClick={(e) => handleDeleteProject(proj.id, e)}
-                        className="text-[11px] font-bold text-rose-500 hover:text-rose-700 transition-colors px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-100"
+                        className="text-[11px] font-bold text-rose-500 hover:text-rose-700 transition-colors px-3 py-1.5 bg-rose-50 hover:bg-rose-100 rounded-xl border border-rose-100"
                       >
                         Удалить
                       </button>
@@ -332,9 +336,9 @@ export default function ProjectsPage() {
                     
                     <Link
                       href={`/projects/${proj.id}`}
-                      className="text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors flex items-center gap-1"
+                      className="text-xs font-bold text-indigo-600 hover:text-indigo-700 transition-colors flex items-center gap-1 px-2.5 py-1.5 bg-indigo-50/50 hover:bg-indigo-50 rounded-xl"
                     >
-                      <span>Подробнее</span> <span>→</span>
+                      Подробнее <span>→</span>
                     </Link>
                   </div>
                 </div>
