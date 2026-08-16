@@ -221,7 +221,9 @@ function ChatsContent() {
         if (existingChat) {
           setActiveChat(existingChat);
         }
-      } else if (finalChats.length > 0 && !activeChat) {
+      } 
+      // На десктопе можно сразу выбирать первый чат, на мобилке лучше оставлять список пустым по умолчанию, чтобы пользователь сначала выбрал чат
+      else if (finalChats.length > 0 && !activeChat && window.innerWidth >= 768) {
         setActiveChat(finalChats[0]);
       }
 
@@ -584,7 +586,7 @@ function ChatsContent() {
   const canDeleteForEveryone = isMeAuthor && messageAgeHours <= 1;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-zinc-50/60 to-white text-zinc-900 px-6 py-8 relative">
+    <div className="min-h-screen bg-gradient-to-b from-zinc-50/60 to-white text-zinc-900 px-2 sm:px-6 py-4 sm:py-8 relative">
       
       {toast && (
         <div className="fixed bottom-4 right-4 z-50 bg-zinc-900 text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-bold flex items-center gap-2 border border-zinc-800">
@@ -653,14 +655,16 @@ function ChatsContent() {
 
       <div className="max-w-5xl mx-auto space-y-6">
         
-        <div className="border-b border-zinc-100 pb-5">
+        <div className="border-b border-zinc-100 pb-5 hidden sm:block">
           <h1 className="text-3xl font-black tracking-tight text-zinc-900 mb-1">Сообщения</h1>
           <p className="text-xs text-zinc-500 font-medium">Ваши личные диалоги с исследователями и участниками.</p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 bg-white border border-zinc-200/80 rounded-3xl shadow-sm overflow-hidden min-h-[550px]">
+        {/* Адаптивный блок сетки: на мобилках отображается либо список, либо активный чат */}
+        <div className="grid grid-cols-1 md:grid-cols-3 bg-white border border-zinc-200/80 rounded-3xl shadow-sm overflow-hidden min-h-[80vh] sm:min-h-[550px]">
           
-          <div className="border-r border-zinc-100 p-4 space-y-4 flex flex-col">
+          {/* Колонка списка чатов */}
+          <div className={`border-r border-zinc-100 p-4 space-y-4 flex flex-col ${activeChat ? 'hidden md:flex' : 'flex'}`}>
             <input
               type="text"
               placeholder="Поиск по чатам..."
@@ -699,18 +703,28 @@ function ChatsContent() {
             </div>
           </div>
 
-          <div className="col-span-2 flex flex-col bg-zinc-50/30">
+          {/* Колонка активного чата */}
+          <div className={`col-span-2 flex-col bg-zinc-50/30 ${activeChat ? 'flex' : 'hidden md:flex'}`}>
             {activeChat ? (
               <>
                 <div className="p-4 bg-white border-b border-zinc-100 flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs relative">
+                  {/* Кнопка «Назад» для мобильных устройств */}
+                  <button
+                    onClick={() => setActiveChat(null)}
+                    className="md:hidden p-2 -ml-2 text-zinc-600 hover:bg-zinc-100 rounded-xl transition-all font-bold text-sm"
+                    title="Назад к списку"
+                  >
+                    ←
+                  </button>
+
+                  <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-xs relative flex-shrink-0">
                     {activeOtherName.charAt(0).toUpperCase()}
                     {isOtherUserOnline && (
                       <span className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-emerald-500 border-2 border-white rounded-full"></span>
                     )}
                   </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-zinc-900">{activeOtherName}</h3>
+                  <div className="overflow-hidden">
+                    <h3 className="text-xs font-bold text-zinc-900 truncate">{activeOtherName}</h3>
                     <p className="text-[10px] text-zinc-500 flex items-center gap-1.5">
                       {isOtherUserOnline ? (
                         <span className="text-emerald-600 font-semibold flex items-center gap-1">
@@ -744,7 +758,7 @@ function ChatsContent() {
                               </span>
                             </div>
                           )}
-                          <div className={`group relative max-w-[75%] px-4 py-2.5 rounded-2xl text-xs leading-relaxed flex flex-col gap-1.5 ${
+                          <div className={`group relative max-w-[85%] sm:max-w-[75%] px-4 py-2.5 rounded-2xl text-xs leading-relaxed flex flex-col gap-1.5 ${
                             isMe
                               ? 'ml-auto bg-indigo-600 text-white rounded-br-none shadow-sm'
                               : 'mr-auto bg-white border border-zinc-200/80 text-zinc-900 rounded-bl-none shadow-sm'
@@ -900,7 +914,7 @@ function ChatsContent() {
                 )}
               </>
             ) : (
-              <div className="m-auto text-center space-y-2 p-6">
+              <div className="m-auto text-center space-y-2 p-6 hidden md:block">
                 <p className="text-sm font-bold text-zinc-800">Выберите чат</p>
                 <p className="text-xs text-zinc-400">Или перейдите в профиль исследователя и нажмите «Написать».</p>
               </div>
